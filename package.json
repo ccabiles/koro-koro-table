@@ -1,0 +1,9 @@
+{
+  "name": "koro-koro-table",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A 3D table-top marble run: build, solve and race.",
+  "scripts": { "start": "python3 -m http.server 8000", "test": "bash tests/all.sh" },
+  "devDependencies": { "@dimforge/rapier3d-compat": "0.21.0", "three": "0.187.0" }
+}

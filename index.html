@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koro Koro Table</title>
+<meta name="claude:search" content="A 3D marble run game on a wooden table in a softly lit Japanese room. Players join tracks, loops, funnels, lifts, cannons, toy vehicles, switches and dominoes into Rube Goldberg style machines, in 28 puzzle stages, a free-building sandbox, and marble races on set or home-made courses. Winning unlocks a shelf of marbles. Also known as a marble run builder, chain reaction toy, or Pythagorean device game.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","rounded-box":"./vendor/RoundedBoxGeometry.js","room-environment":"./vendor/RoomEnvironment.js","orbit":"./vendor/OrbitControls.js","rapier":"./vendor/rapier.js"}}</script>
+</head>
+<body data-mode="home">
+<canvas id="view" aria-label="The table, in 3D"></canvas>
+<div id="hud">
+  <header id="bar">
+    <button id="toMenu" class="soft">Menu</button>
+    <div id="where"><b id="title"></b><span id="sub"></span></div>
+    <div class="group" id="editBtns"><button id="undo" class="icon" title="Undo (Ctrl+Z)" aria-label="Undo"></button><button id="redo" class="icon" title="Redo (Ctrl+Y)" aria-label="Redo"></button><button id="files" class="soft">Machines</button></div>
+    <div class="group"><button id="frame" class="icon" title="Show the whole build" aria-label="Show the whole build"></button><button id="follow" class="icon" title="Follow the marble (C)" aria-label="Follow the marble" aria-pressed="true"></button><button id="sound" class="icon" title="Sound" aria-label="Sound" aria-pressed="true"></button></div>
+  </header>
+  <div id="tip" role="status" aria-live="polite" hidden></div>
+  <ol id="board" hidden></ol>
+  <div id="tools" hidden></div>
+  <footer id="dock">
+    <nav id="cats" aria-label="Kinds of part"></nav>
+    <div id="tray"></div>
+    <div id="run">
+      <button id="hint" class="soft">Hint</button>
+      <button id="slow" class="soft" aria-pressed="false" title="Slow motion">Slow</button>
+      <button id="shake" class="soft" title="Knock on the table to free a stuck marble">Knock</button>
+      <button id="more" class="soft" title="Send another marble">Add marble</button>
+      <button id="play">Roll</button>
+    </div>
+  </footer>
+</div>
+<main id="sheet"><section id="home">
+  <h1>Koro Koro Table</h1>
+  <p>Build a marble run from tracks, dominoes, lifts and odd little machines. Then let one marble set it all off.</p>
+  <div id="modes" aria-busy="true"><p id="load">Setting the table…</p></div>
+</section></main>
+<div id="end" role="dialog" aria-modal="true" hidden></div>
+<script type="module">
+  // If something the game needs cannot start, say so in plain words.
+  const fail = e => { console.error(e); const l = document.getElementById('load'); if (l) l.textContent = document.createElement('canvas').getContext('webgl2') ? 'The game could not start. Reload the page to try again.' : 'This game needs 3D graphics (WebGL 2), which this browser has turned off.'; };
+  import('./js/main.js').then(m => m.start()).catch(fail);
+</script>
+</body>
+</html>
