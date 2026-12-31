@@ -3,7 +3,7 @@
 A 3D marble run on a wooden table. Join tracks, lifts, launchers, clear pipes and dominoes, then let one marble set it all off.
 
 - **Stages:** 28 puzzles that teach the parts
-- **Free table:** every part, no rules, save and swap machines
+- **Free table:** every part, no rules, a normal or big table, save and swap machines
 - **Marble race:** lap courses of 1 to 3 minutes, and long one-way courses
 - **Marble shelf:** 24 marbles to win, each with its own weight, bounce, glide and grip
 
