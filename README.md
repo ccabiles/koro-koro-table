@@ -16,6 +16,11 @@ It is plain HTML and JavaScript with no build step, but it needs a web server:
 Then open http://localhost:8000. It also works on GitHub Pages, served from the root of the main branch.
 Outside Claude, progress is saved in the browser only.
 
+## Look around
+
+Drag to slide the table. Tap a spot to go there. Pinch or scroll to zoom. The round buttons zoom, turn and show everything.
+While marbles roll, tap one to follow it. On a keyboard: arrows slide, `+` `-` zoom, `,` `.` turn, `Home` shows everything.
+
 ## Files
 
 | Path | What it holds |
@@ -25,7 +30,7 @@ Outside Claude, progress is saved in the browser only.
 | `js/levels.js` | Stages, race courses, ready-made machines |
 | `js/marbles.js` | The marbles and how to win them |
 | `js/look.js` | Materials, lighting, the room |
-| `js/sound.js` | Sound effects, made in the browser |
+| `js/sound.js` | Sound effects and music, made in the browser |
 | `js/main.js` | Screens, building, racing, saving |
 | `vendor/` | three.js and Rapier, with their licences |
 | `tests/` | Simulated runs of every stage and course |

@@ -22,6 +22,10 @@ button:disabled{opacity:.42;cursor:default}
 #bar{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:18px;padding:6px;box-shadow:var(--lift)}
 #where{flex:1;display:flex;flex-direction:column;line-height:1.2;padding:0 6px}#where b{font-weight:900;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#where span{color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .group{display:flex;flex:none;gap:2px}
+#pad{position:absolute;left:10px;top:84px;display:grid;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad button{width:62px;height:62px;border-radius:50%;background:var(--panel);box-shadow:var(--lift);touch-action:none;-webkit-touch-callout:none}#pad button:active{background:var(--sun);color:#2a2413}#pad svg{width:34px;height:34px;pointer-events:none}
+#pad #frame{color:var(--blue)}#pad #follow{color:var(--red)}#pad #follow[aria-pressed=true]{background:var(--sun);color:#2a2413}body:not([data-run="1"]) #follow{display:none}
+#homeCorner{position:fixed;right:14px;top:14px;display:flex;gap:8px;z-index:2}#homeCorner button{width:52px;height:52px;border-radius:50%;background:var(--panel);box-shadow:var(--lift)}body:not([data-mode=home]) #homeCorner{display:none}
 #tip{align-self:center;max-width:min(560px,100%);margin-top:10px;background:var(--ink);color:var(--panel);border-radius:14px;padding:10px 16px;text-align:center}
 #board{position:absolute;right:10px;top:80px;width:210px;margin:0;padding:8px;list-style:none;background:var(--panel);border-radius:18px;box-shadow:var(--lift);font-size:14px}
 #board li{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:10px}#board li.me{background:var(--sun);color:#2a2413;font-weight:700}#board img{width:30px;height:24px;object-fit:contain}#board i{font-style:normal;margin-left:auto;font-variant-numeric:tabular-nums}#board b{width:1.2em}
@@ -72,7 +76,9 @@ input,textarea{font:inherit;font-size:16px;color:inherit;background:var(--soft);
   #dock{padding:6px;gap:6px}#tray button{width:88px;height:88px}#tray button img{height:50px;width:80px}#play{width:78px;height:78px;font-size:18px}#run{gap:4px}#run .soft{padding:0 10px}#hint{align-self:start}
   #tools{gap:4px}#tools b{display:none}#tools{padding:6px}#end{place-items:end center;padding:10px}#end>div{padding:18px}
 }
-@media(max-width:430px){#bar{flex-wrap:nowrap}#where b{font-size:15px;white-space:normal;line-height:1.1}[data-mode=free] #where{display:none}[data-mode=free] #bar{justify-content:space-between}#sound,[data-mode=free]:not([data-run="1"]) #follow{display:none}}
+@media(max-width:430px){#bar{flex-wrap:nowrap}#where b{font-size:15px;white-space:normal;line-height:1.1}[data-mode=free] #where{display:none}[data-mode=free] #bar{justify-content:space-between}[data-mode=free]:not([data-run="1"]) .corner [data-do=full],[data-mode=free]:not([data-run="1"]) .corner [data-do=sound]{display:none}}
+@media(max-width:760px){#pad{left:8px;top:72px;gap:6px}#pad button{width:52px;height:52px}#pad svg{width:28px;height:28px}#tip{max-width:calc(100% - 130px)}}
+@media(max-height:620px){#pad{grid-template-columns:1fr 1fr;gap:6px}#pad button{width:50px;height:50px}#pad svg{width:28px;height:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-height:700px) and (min-width:761px){#home{padding:20px 26px;gap:12px}h1{font-size:36px}#modes button{min-height:58px;padding-block:4px}}
 

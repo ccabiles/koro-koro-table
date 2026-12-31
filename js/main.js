@@ -13,16 +13,17 @@ import * as snd from './sound.js';
 const $ = id => document.getElementById(id), body = document.body;
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'text') e.textContent = v; else if (k.startsWith('aria') || k === 'role' || k === 'style') e.setAttribute(k, v); else if (v !== undefined) e[k] = v; } e.append(...kids.filter(k => k != null)); return e; };
 const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); for (const [p, c] of [].concat(d).map(x => Array.isArray(x) ? x : [x])) { const e = document.createElementNS(s.namespaceURI, 'path'); e.setAttribute('d', p); if (c) e.setAttribute('class', c); s.append(e); } return s; };
-const ICON = { undo: 'M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4', redo: 'M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h4', frame: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', follow: [['M12 12m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 2v4M12 18v4M2 12h4M18 12h4'], ['M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'on']], sound: [['M4 10v4h4l5 4V6L8 10z'], ['M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11', 'on'], ['M17 10l4 4M21 10l-4 4', 'off']] };
+const ICON = { left: 'M5 5v5h5M5.5 10a7.5 7.5 0 1 1-.6 5', right: 'M19 5v5h-5M18.5 10a7.5 7.5 0 1 0 .6 5', near: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5 21 21M10.5 7.7v5.6M7.7 10.5h5.6', far: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5 21 21M7.7 10.5h5.6', undo: 'M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4', redo: 'M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h4', frame: 'M2 10h20M5 10v9M19 10v9M9 10V6h6v4', follow: [['M12 12m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 2v4M12 18v4M2 12h4M18 12h4'], ['M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'on']], sound: [['M4 10v4h4l5 4V6L8 10z'], ['M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11', 'on'], ['M17 10l4 4M21 10l-4 4', 'off']] };
+const CORNER = { full: ['Full screen', [['M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', 'off'], ['M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5', 'on']]], music: ['Music', [['M9 18V6l10-2v12'], ['M9 18a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 1 1 5.4 0M19 16a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 1 1 5.4 0'], ['M3 3l18 18', 'off']]], sound: ['Sound effects', ICON.sound] };
 const STAR = 'M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8z';
 const starRow = n => { const d = el('div', { class: 'stars', role: 'img', 'aria-label': n + ' of 3 stars' }); for (let i = 0; i < 3; i++) { const s = svg(STAR); if (i < n) s.classList.add('got'); d.append(s); } return d; };
 
 /* ---------- saved progress ---------- */
-const KEY = 'korokoro-1', save = { stars: {}, owned: ['ramune', 'beech'], bag: ['ramune', 'beech'], racer: 'ramune', wins: 0, courses: [], free: [], wide: false, slots: [], sound: true };
+const KEY = 'korokoro-1', save = { stars: {}, owned: ['ramune', 'beech'], bag: ['ramune', 'beech'], racer: 'ramune', wins: 0, courses: [], free: [], wide: false, slots: [], sound: true, music: true };
 let cloud = null, cloudTimer = 0;
 const mergeSave = d => { if (!d || typeof d !== 'object') return; for (const [k, v] of Object.entries(d.stars || {})) save.stars[k] = clamp(Math.max(save.stars[k] || 0, +v || 0), 0, 3); save.owned = MARBLE_IDS.filter(i => save.owned.includes(i) || (d.owned || []).includes(i)); save.courses = [...new Set([...save.courses, ...(d.courses || [])])]; save.wins = Math.max(save.wins, +d.wins || 0);
   const names = new Set(save.slots.map(s => s.name)); for (const s of d.slots || []) if (s && typeof s.name === 'string' && !names.has(s.name)) { const p = clean(s.p); if (p) save.slots.push({ name: s.name.slice(0, 40), p, ...(s.big ? { big: 1 } : {}) }); } };
-function loadLocal() { try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); mergeSave(d); if (Array.isArray(d.bag)) save.bag = d.bag.filter(i => save.owned.includes(i)); if (!save.bag.length) save.bag = ['ramune']; if (save.owned.includes(d.racer)) save.racer = d.racer; if (d.sound === false) save.sound = false; save.free = clean(d.free) || []; save.wide = !!d.wide; } catch { /* nothing saved yet */ } }
+function loadLocal() { try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); mergeSave(d); if (Array.isArray(d.bag)) save.bag = d.bag.filter(i => save.owned.includes(i)); if (!save.bag.length) save.bag = ['ramune']; if (save.owned.includes(d.racer)) save.racer = d.racer; if (d.sound === false) save.sound = false; if (d.music === false) save.music = false; save.free = clean(d.free) || []; save.wide = !!d.wide; } catch { /* nothing saved yet */ } }
 function keep() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private window */ } clearTimeout(cloudTimer); if (cloud) cloudTimer = setTimeout(push, 1500); }
 let pushing = false; async function push() { if (pushing) { cloudTimer = setTimeout(push, 1500); return; } pushing = true; try { await cloud.set(JSON.parse(JSON.stringify({ stars: save.stars, owned: save.owned, wins: save.wins, courses: save.courses, slots: save.slots }))); } catch { /* the local copy still stands */ } pushing = false; }
 /* Signed-in players keep their progress on every device. */
@@ -44,8 +45,8 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 function setup() {
   renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1;
   scene = new T.Scene(); camera = new T.PerspectiveCamera(36, 1, .5, 420); camera.position.set(-18, 26, 44);
-  controls = new OrbitControls(camera, renderer.domElement); Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: 5, maxDistance: 180, maxPolarAngle: 1.54, screenSpacePanning: true });
-  controls.addEventListener('start', () => { glide = null; });
+  controls = new OrbitControls(camera, renderer.domElement); Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: 7, maxDistance: 100, minPolarAngle: .1, maxPolarAngle: 1.4, screenSpacePanning: false, zoomToCursor: true, rotateSpeed: .7, touches: { ONE: T.TOUCH.PAN, TWO: T.TOUCH.DOLLY_ROTATE } });
+  controls.addEventListener('start', () => { glide = null; }); renderer.domElement.addEventListener('wheel', () => { glide = null; ownZoom = true; }, { passive: true });
   rm = room(scene, renderer); scene.add(world, rings, strings, ballG, fx); const m = materials();
   poles = new T.InstancedMesh(new T.CylinderGeometry(.13, .16, 1, 12), m.walnut, 700); pads = new T.InstancedMesh(new T.CylinderGeometry(.42, .48, .16, 18), m.wood, 700); for (const p of [poles, pads]) { p.castShadow = p.receiveShadow = true; p.count = 0; p.frustumCulled = false; scene.add(p); }
   ghostMat = new T.MeshStandardMaterial({ color: '#7fb9e8', emissive: '#3f86c0', emissiveIntensity: .35, transparent: true, opacity: .62, depthWrite: false, side: T.DoubleSide });
@@ -77,7 +78,7 @@ function timeTravel(from, to) { if (!from.length || running) return; drop(); to.
 function sync() {
   const live = new Set(); for (const q of build) { live.add(q.id); let v = views.get(q.id); if (v && v.key !== PieceView.key(q)) { v.dispose(); v = null; } if (!v) { v = new PieceView(q); views.set(q.id, v); world.add(v.root); } v.place(q); }
   for (const [id, v] of views) if (!live.has(id)) { v.dispose(); views.delete(id); }
-  world.updateMatrixWorld(true); legs(); marks(); threads(); starters(); drawTray(); tools(); if (screen === 'free') $('sub').textContent = build.length + (build.length === 1 ? ' part' : ' parts'); $('undo').disabled = !hist.length; $('redo').disabled = !ahead.length;
+  world.updateMatrixWorld(true); area = build.length ? bounds() : null; legs(); marks(); threads(); starters(); drawTray(); tools(); if (screen === 'free') $('sub').textContent = build.length + (build.length === 1 ? ' part' : ' parts'); $('undo').disabled = !hist.length; $('redo').disabled = !ahead.length;
 }
 const onTable = (x, z) => Math.abs(x) < TABLE.w / 2 && Math.abs(z) < TABLE.d / 2;
 /* Wooden legs from every track down to whatever is underneath, stepping aside for tracks below. */
@@ -109,7 +110,7 @@ function pick(t) {
   if (PARTS[t].flex) { hand = { flex: true, from: null }; say('Tap the open end where the bendy track should begin.'); drawTray(); marks(); tools(); return; }
   hand = { q: { t, x: 0, y: 0, z: 0, r: 0, m: 1, ...(PARTS[t].count ? { n: PARTS[t].count === 8 ? 8 : 1 } : {}) }, alt: 0, lift: 0, at: null };
   const ports = openPorts(build).filter(p => fits(p).length), a = ports.find(p => active && p.piece.id === active.piece && p.i === active.i) || ports.findLast(p => p.dir === 'out') || ports.at(-1);
-  if (a) snap(a); else if (screen === 'free') { free({ x: controls.target.x, y: 0, z: controls.target.z }); } else say('This part does not fit any open end right now.');
+  if (a) { snap(a); peek({ x: a.p[0], y: a.p[1], z: a.p[2] }); } else if (screen === 'free') { free({ x: controls.target.x, y: 0, z: controls.target.z }); } else say('This part does not fit any open end right now.');
   drawTray(); marks(); tools();
 }
 function snap(port) { const f = fits(port); if (!f.length) return false; hand.at = { piece: port.piece.id, i: port.i }; hand.port = port; attach(hand.q, f[hand.alt % f.length], port); show(); return true; }
@@ -118,7 +119,7 @@ function show() { if (ghost && ghost.key !== PieceView.key(hand.q)) { ghost.disp
 function drop() { if (ghost) { ghost.dispose(); ghost = null; } if (hand?.was) { build = hand.was; hand = null; sync(); } hand = null; }
 function put() {
   if (!hand || hand.flex || !hand.at) return; const q = { ...hand.q, id: uid++, locked: false }, was = hand.was; hand.was = null; const base = was || build.slice(); if (was) { hist.push(snapshot(was)); ahead = []; } else { build = base; remember(); }
-  build = build.filter(o => o.id !== hand.moving); build.push(q); ghost?.dispose(); ghost = null; hand = null; const nx = openPorts(build).find(p => p.piece === q && p.dir === 'out'); active = nx ? { piece: q.id, i: nx.i } : null; snd.play('put', .7); hush(); changed(); if (screen === 'free' || PARTS[q.t].power || PARTS[q.t].colour) select(q.id);
+  build = build.filter(o => o.id !== hand.moving); build.push(q); ghost?.dispose(); ghost = null; hand = null; const nx = openPorts(build).find(p => p.piece === q && p.dir === 'out'); active = nx ? { piece: q.id, i: nx.i } : null; snd.play('put', .7); hush(); changed(); if (nx) peek({ x: nx.p[0], y: nx.p[1], z: nx.p[2] }); if (screen === 'free' || PARTS[q.t].power || PARTS[q.t].colour) select(q.id);
 }
 function select(id) { if (sel && views.get(sel)) tint(views.get(sel), false); sel = id; if (id && views.get(id)) tint(views.get(id), true); tools(); }
 function tint(v, on) { v.root.traverse(o => { if (!o.isMesh) return; if (on && !o.userData.m) { o.userData.m = o.material; o.material = o.material.clone(); if (o.material.emissive) { o.material.emissive.set('#f0a020'); o.material.emissiveIntensity = .28; } } else if (!on && o.userData.m) { o.material.dispose(); o.material = o.userData.m; o.userData.m = null; } }); }
@@ -144,19 +145,24 @@ function aim(e) { if (!hand || hand.flex) return; const p = nearPort(e); if (p &
 let press = null;
 function pointers() {
   const c = renderer.domElement; c.addEventListener('pointerdown', e => { snd.wake(); if (e.button) return; press = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false }; if (screen === 'free' && !running && !hand && sel) { const q = hitPart(e); if (q && q.id === sel && !q.locked && q.t !== 'flex') { press.grab = q.id; controls.enabled = false; } } }, true);
-  addEventListener('pointermove', e => { if (press && press.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 7) { press.moved = true; if (press.grab) { pickUp(press.grab); press.grab = 0; press.drag = true; } if (press.card && !press.drag && press.y - e.clientY > 16) { if (!hand || hand.q?.t !== press.card) pick(press.card); press.drag = !!hand && !hand.flex; } }
+  addEventListener('pointermove', e => { if (press && press.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 11) { press.moved = true; if (press.grab) { pickUp(press.grab); press.grab = 0; press.drag = true; } if (press.card && !press.drag && press.y - e.clientY > 16) { if (!hand || hand.q?.t !== press.card) pick(press.card); press.drag = !!hand && !hand.flex; } }
     if (hand && !running && (press?.drag || (e.pointerType === 'mouse' && e.target === c && !press))) aim(e); });
   const up = e => { if (!press || press.id !== e.pointerId) return; const p = press; press = null; controls.enabled = true; if (p.drag) { const over = document.elementFromPoint(e.clientX, e.clientY) === c; if (e.type === 'pointerup' && over && aim(e)) put(); return; } if (!p.moved && !p.card && e.type === 'pointerup') tap(e); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
+/* A tap that is not for building goes there. While marbles roll, a tap on one follows it. */
+const spot = e => { ray.setFromCamera(ndc(e), camera); const h = ray.intersectObjects([...views.values()].map(v => v.root), true)[0]; return h ? h.point : ground(e); };
+function hitBall(e) { let best = null, d0 = 48; for (const b of sim.balls) { if (b.goal || b.done || b.lost) continue; tmp.copy(ballViews[b.id].position).project(camera); if (tmp.z > 1) continue; const d = Math.hypot((tmp.x + 1) / 2 * innerWidth - e.clientX, (1 - tmp.y) / 2 * innerHeight - e.clientY); if (d < d0) { d0 = d; best = b.id; } } return best; }
 function tap(e) {
+  if (running && screen !== 'home') { const b = hitBall(e); if (b !== null) return setFollow(true, b); const p = spot(e); if (p) { setFollow(false); focus(p); } return; }
+  if (screen === 'race') { const p = spot(e); if (p) focus(p); return; }
   if (running || !['stage', 'free'].includes(screen)) return; const port = nearPort(e, e.pointerType === 'mouse' ? 40 : 56);
   if (hand?.flex) return flexTap(port); if (hand) { if (aim(e)) put(); else say('Tap a glowing ring to put the part there.', 3); return; }
-  const q = hitPart(e); if (port && (!q || q.locked)) { active = { piece: port.piece.id, i: port.i }; select(null); marks(); return; } if (q && !q.locked) select(q.id); else { select(null); if (q && screen === 'stage') say('That part is glued down. Only the ones you add can move.', 3); }
+  const q = hitPart(e); if (port && (!q || q.locked)) { active = { piece: port.piece.id, i: port.i }; select(null); marks(); focus({ x: port.p[0], y: port.p[1], z: port.p[2] }); return; } const at = spot(e); if (at) focus(at); if (q && !q.locked) select(q.id); else { select(null); if (q && screen === 'stage') say('That part is glued down. Only the ones you add can move.', 3); }
 }
 function keys(e) {
   if (/INPUT|TEXTAREA/.test(e.target.tagName) || !['stage', 'free', 'race'].includes(screen)) return; const k = e.key.toLowerCase(), ctl = e.ctrlKey || e.metaKey; let used = true;
   if (ctl && k === 'z') e.shiftKey ? timeTravel(ahead, hist) : timeTravel(hist, ahead); else if (ctl && k === 'y') timeTravel(ahead, hist); else if (ctl && k === 'd') copy(); else if (ctl) return;
-  else if (k === ' ' && !/BUTTON/.test(e.target.tagName)) $('play').click(); else if (k === 'escape') { if (hand) { drop(); marks(); drawTray(); tools(); hush(); } else select(null); } else if (k === 'c') $('follow').click(); else if (running) return;
+  else if (k === ' ' && !/BUTTON/.test(e.target.tagName)) $('play').click(); else if (k === 'escape') { if (hand) { drop(); marks(); drawTray(); tools(); hush(); } else select(null); } else if (k === 'c') $('follow').click(); else if (MOVES[k]) held.set(k, 1); else if (k === 'home' || k === '0') $('frame').click(); else if (running) return;
   else if (k === 'r') turn(); else if (k === 'f') flip(); else if (k === 'e' && screen === 'free') raise(.5); else if (k === 'q' && screen === 'free') raise(-.5); else if (k === 'enter' && hand) put(); else if (k === 'delete' || k === 'backspace') remove(); else used = false; if (used) e.preventDefault();
 }
 
@@ -183,17 +189,36 @@ let tipT; const say = (text, secs = 0) => { const t = $('tip'); t.textContent = 
 let glide = null;
 function bounds() { const b = new T.Box3(); for (const v of views.values()) b.expandByObject(v.root); return b.isEmpty() ? new T.Box3(new T.Vector3(-9, 0, -6), new T.Vector3(9, 6, 6)) : b; }
 function frame(dir = [-.42, .62, 1], quick, b = bounds()) { const c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), f = Math.tan(camera.fov * Math.PI / 360), w = innerWidth, h = innerHeight, useW = screen === 'home' && w > 760 ? .5 : screen === 'home' ? .74 : .94, useH = screen === 'home' && w <= 760 ? .42 : screen === 'home' ? .85 : .7; const n = new T.Vector3(...dir).normalize(), X = new T.Vector3(0, 1, 0).cross(n).normalize(), Y = n.clone().cross(X); let need = build.length < 3 ? 26 : 14;
-  for (let i = 0; i < 8; i++) { const q = new T.Vector3((i & 1 ? .5 : -.5) * s.x, (i & 2 ? .5 : -.5) * s.y, (i & 4 ? .5 : -.5) * s.z), z = q.dot(n); need = Math.max(need, z + Math.abs(q.dot(X)) / (f * camera.aspect * useW), z + Math.abs(q.dot(Y)) / (f * useH)); } const d = clamp(need + .5, 14, TABLE.w > 60 ? 175 : 88), to = c.clone().add(new T.Vector3(...dir).normalize().multiplyScalar(d)); if (quick || calm.matches) { controls.target.copy(c); camera.position.copy(to); } else glide = { t: 0, a: camera.position.clone(), b: to, c: controls.target.clone(), d: c }; }
-function lead() { if (!sim) return null; if (racing) { const r = racing.order.map(i => sim.balls[i]).find(b => b && !b.goal && !b.out); return r || null; } const ok = b => !b.goal && !b.done && !b.lost && !b.waiting && !(b.held && !b.carry && b.lane !== undefined && sim.time < .3); if (sim.lead && ok(sim.lead) && sim.lead.still < 1.2) return sim.lead; const c = sim.balls.filter(b => ok(b) && b.still < 1.2).sort((a, b) => (b.t1 || 0) - (a.t1 || 0)); return sim.lead = c[0] || null; }
+  for (let i = 0; i < 8; i++) { const q = new T.Vector3((i & 1 ? .5 : -.5) * s.x, (i & 2 ? .5 : -.5) * s.y, (i & 4 ? .5 : -.5) * s.z), z = q.dot(n); need = Math.max(need, z + Math.abs(q.dot(X)) / (f * camera.aspect * useW), z + Math.abs(q.dot(Y)) / (f * useH)); } const d = clamp(need + .5, 14, controls.maxDistance), to = c.clone().add(new T.Vector3(...dir).normalize().multiplyScalar(d)); if (quick || calm.matches) { glide = null; controls.target.copy(c); camera.position.copy(to); } else glide = { t: 0, a: camera.position.clone(), b: to, c: controls.target.clone(), d: c }; }
+/* Slide the view so that a spot is in the middle, coming closer if it is far away. */
+function focus(p, near = true) {
+  const a = glide ? glide.d : controls.target, o = (glide ? glide.b : camera.position).clone().sub(a), c = keepIn(new T.Vector3(p.x, p.y, p.z)); if (near && o.length() > 40) o.setLength(30);
+  const b = c.clone().add(o); if (calm.matches) { controls.target.copy(c); camera.position.copy(b); } else glide = { t: 0, a: camera.position.clone(), b, c: controls.target.clone(), d: c };
+}
+/* Follow the work: when the next open end or the part in hand is near the edge of the picture, bring it in. */
+function peek(p) { if (!p) return; tmp.set(p.x, p.y, p.z).project(camera); if (tmp.z > 1 || Math.abs(tmp.x) > .55 || tmp.y > .6 || tmp.y < -.3) focus(p, false); }
+/* The view can never leave the table, so nobody gets lost. */
+let area = null; const keepIn = v => { const w = TABLE.w / 2, d = TABLE.d / 2, a = area; v.x = clamp(v.x, Math.min(-w, a ? a.min.x : 0), Math.max(w, a ? a.max.x : 0)); v.z = clamp(v.z, Math.min(-d, a ? a.min.z : 0), Math.max(d, a ? a.max.z : 0)); v.y = clamp(v.y, a && a.min.y < -3 || running && follow ? TABLE.floor : 0, 45); return v; };
+/* The round buttons and the keyboard. Each works while held down. */
+const held = new Map(); let ownZoom = false, pet = null;
+const MOVES = { left: [-1, 0, 0, 0], right: [1, 0, 0, 0], near: [0, -1, 0, 0], far: [0, 1, 0, 0], arrowleft: [0, 0, -1, 0], arrowright: [0, 0, 1, 0], arrowup: [0, 0, 0, 1], arrowdown: [0, 0, 0, -1], ',': 'left', '.': 'right', '+': 'near', '=': 'near', '-': 'far' };
+function steer(name, dt) {
+  let m = MOVES[name]; if (typeof m === 'string') m = MOVES[m]; const [turn, zoom, sx, sz] = m, o = camera.position.clone().sub(controls.target); glide = null; if (sx || sz) setFollow(false);
+  if (turn) o.applyAxisAngle(UP, turn * dt * 1.5); if (zoom) { ownZoom = true; o.setLength(clamp(o.length() * Math.exp(zoom * dt * 1.25), controls.minDistance, controls.maxDistance)); }
+  if (sx || sz) { const f = tmp.set(-o.x, 0, -o.z).normalize(), k = o.length() * dt * .75; controls.target.x += (f.x * sz - f.z * sx) * k; controls.target.z += (f.z * sz + f.x * sx) * k; } camera.position.copy(controls.target).add(o);
+}
+const UP = new T.Vector3(0, 1, 0);
+function setFollow(on, id = null) { if (follow !== on || on) { follow = on; $('follow').setAttribute('aria-pressed', on); } pet = on ? id : null; if (on) ownZoom = false; }
+function lead() { if (!sim) return null; const mine = pet !== null && sim.balls[pet]; if (mine && !mine.goal && !mine.done && !mine.lost && !mine.out) return mine; if (racing) { const r = racing.order.map(i => sim.balls[i]).find(b => b && !b.goal && !b.out); return r || null; } const ok = b => !b.goal && !b.done && !b.lost && !b.waiting && !(b.held && !b.carry && b.lane !== undefined && sim.time < .3); if (sim.lead && ok(sim.lead) && sim.lead.still < 1.2) return sim.lead; const c = sim.balls.filter(b => ok(b) && b.still < 1.2).sort((a, b) => (b.t1 || 0) - (a.t1 || 0)); return sim.lead = c[0] || null; }
 
 /* ---------- running ---------- */
 function startRun() {
-  if (running) return; drop(); select(null); hush(); if (screen !== 'home') snd.wake(); if (!build.some(q => views.get(q.id).kit.grid)) return say('Add a Start chute first. You will find it under Start and goal.', 5);
-  if (screen === 'stage') runs++; running = true; won = false; body.dataset.run = '1'; $('play').textContent = 'Stop'; ballG.clear(); ballViews = [];
+  if (running) return; drop(); select(null); hush(); if (screen !== 'home') snd.wake(); if (screen !== 'home') setFollow(true); if (!build.some(q => views.get(q.id).kit.grid)) return say('Add a Start chute first. You will find it under Start and goal.', 5);
+  if (screen === 'stage') runs++; running = true; snd.mood(true); won = false; body.dataset.run = '1'; $('play').textContent = 'Stop'; ballG.clear(); ballViews = [];
   sim = new Sim(RAPIER, build, bag(), hear, screen === 'stage' ? .37 : Math.random(), racing ? racing.long ? { long: true } : { secs: racing.secs, rate: PACE } : false); joined?.end(); joined = build.length > 12 ? batch([...views.values()]) : null; if (joined) scene.add(joined.group); sim.pieces.forEach((P, i) => { P.view = views.get(build[i].id); }); acc = 0; last = 0; marks(); tools(); lens(); if (racing) prepRace();
 }
 let joined = null;
-function stopRun() { if (!running && !sim) return; joined?.end(); joined = null; running = false; sim?.free(); sim = null; delete body.dataset.run; $('play').textContent = 'Roll'; $('board').hidden = true; for (const v of views.values()) v.reset(); snd.rolling(0); fx.clear(); confetti = null; ballG.clear(); ballViews = []; if (screen !== 'home') { lens(); sync(); } }
+function stopRun() { if (!running && !sim) return; joined?.end(); joined = null; running = false; snd.mood(false); sim?.free(); sim = null; delete body.dataset.run; $('play').textContent = 'Roll'; $('board').hidden = true; for (const v of views.values()) v.reset(); snd.rolling(0); fx.clear(); confetti = null; ballG.clear(); ballViews = []; if (screen !== 'home') { lens(); sync(); } }
 function hear(e, d) {
   if (e === 'spawn') { const g = marbleMesh(d.type); g.position.set(...d.p); ballG.add(g); ballViews[d.id] = g; d.t1 = 0; if (sim) d.t1 = sim.time; }
   else if (screen === 'home' && e !== 'puff') { /* the table behind the menu runs silently */ }
@@ -231,7 +256,7 @@ function raceDone(S) {
 const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 let field = 6; const capacity = list => list.reduce((s, q) => s + (PARTS[q.t].count || 0), 0);
 function shuffle() { const n = racing.size, rest = MARBLE_IDS.filter(i => i !== save.racer).sort(() => Math.random() - .5).slice(0, n - 1); racing.field = [save.racer, ...rest].sort(() => Math.random() - .5); racing.me = racing.field.indexOf(save.racer); racing.first = 0; racing.last = false; }
-function tableSize(z) { const w = z ? z[0] : 60; if (TABLE.w === w) return; for (const q of build.slice()) { const v = views.get(q.id); if (v) { v.dispose(); views.delete(q.id); } } build = []; setTable(z); rm.setSize(); }
+function tableSize(z) { const w = z ? z[0] : 60; if (TABLE.w === w) return; for (const q of build.slice()) { const v = views.get(q.id); if (v) { v.dispose(); views.delete(q.id); } } build = []; setTable(z); rm.setSize(); controls.maxDistance = TABLE.w > 60 ? 175 : 95; }
 /* The free table has two sizes. The build stays where it is; only the table changes. */
 function setWide(on) { save.wide = !!on; tableSize(on ? BIG : undefined); const b = $('size'), t = on ? 'Small table' : 'Big table'; b.querySelector('span').textContent = t; b.title = on ? 'Go back to the normal table' : 'Pull the table out to a much bigger one'; b.setAttribute('aria-label', t); }
 function frameTable() { frame(undefined, false, new T.Box3(new T.Vector3(-TABLE.w / 2, 0, -TABLE.d / 2), new T.Vector3(TABLE.w / 2, 6, TABLE.d / 2)).union(bounds())); }
@@ -252,7 +277,7 @@ function openRace(id) {
 }
 
 /* ---------- screens ---------- */
-function go(s) { close(); hush(); if (running) stopRun(); if (s !== 'race') { racing = null; pipeG.clear(); } if (s === 'free') setWide(save.wide); else if (s !== 'race' && s !== 'menu') tableSize(); if (hand) drop(); select(null); screen = s; body.dataset.mode = s; if (s !== 'home' && s !== 'menu') $('sheet').replaceChildren(); lens(); hot(); }
+function go(s) { glide = null; held.clear(); close(); hush(); if (running) stopRun(); if (s !== 'race') { racing = null; pipeG.clear(); } if (s === 'free') setWide(save.wide); else if (s !== 'race' && s !== 'menu') tableSize(); if (hand) drop(); select(null); screen = s; body.dataset.mode = s; if (s !== 'home' && s !== 'menu') $('sheet').replaceChildren(); lens(); hot(); }
 const sheet = (...k) => $('sheet').replaceChildren(...k);
 const total = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
 function page(title, note, ...kids) { go('menu'); const p = el('section', { class: 'page' }, el('header', {}, el('button', { class: 'soft', text: 'Back', onclick: showHome }), el('h2', { text: title }), el('p', { text: note })), ...kids); sheet(p); p.querySelector('button').focus({ preventScroll: true }); return p; }
@@ -296,7 +321,7 @@ function tick(now) {
     acc += dt * PACE * (slow ? .3 : 1); let n = 0; const until = performance.now() + 45; while (acc >= DT && n++ < 24 && performance.now() < until) { sim.step(); acc -= DT; } if (acc >= DT) acc = 0; const mix = acc / DT; let v = 0, belt = false;
     for (const b of sim.balls) { const g = ballViews[b.id], p = b.p, o = b.p0 || p, r = b.q || b.body.rotation(), h = b.q0 || r; g.position.set(o[0] + (p[0] - o[0]) * mix, o[1] + (p[1] - o[1]) * mix, o[2] + (p[2] - o[2]) * mix); g.quaternion.set(h.x, h.y, h.z, h.w).slerp(turned.set(r.x, r.y, r.z, r.w), mix); if (!b.held && !b.goal && b.speed > v) v = b.speed; if (!b.held && !b.t1) b.t1 = sim.time; }
     for (const P of sim.pieces) { P.view.follow(P); if (P.q.t === 'belt') belt = true; } if (belt) materials().belt.userData.scroll.offset.x -= dt * (slow ? .3 : 1) * 2.7 * .22; if (screen !== 'home') snd.rolling(v * (slow ? .5 : 1));
-    const L = follow && screen !== 'home' ? lead() : null; if (L) { glide = null; const t = ballViews[L.id].position, k = 1 - Math.exp(-dt * 5.5); tmp.set(t.x, t.y, t.z).sub(controls.target).multiplyScalar(k); controls.target.add(tmp); camera.position.add(tmp); const d = camera.position.distanceTo(controls.target), want = racing ? 25 : 21; if (d > want) camera.position.lerp(controls.target, (d - want) / d * k * .5); }
+    const L = follow && screen !== 'home' ? lead() : null; if (L) { glide = null; const t = ballViews[L.id].position, k = 1 - Math.exp(-dt * 5.5); tmp.set(t.x, t.y, t.z).sub(controls.target).multiplyScalar(k); controls.target.add(tmp); camera.position.add(tmp); const d = camera.position.distanceTo(controls.target), want = racing ? 25 : 21; if (d > want && !ownZoom) camera.position.lerp(controls.target, (d - want) / d * k * .5); }
     if (racing && !racing.over && now - boardT > 250) { boardT = now; raceTick(); }
     if (sim && screen === 'stage' && !won && !sim.told && sim.settled()) { sim.told = true; const lost = sim.balls.some(b => b.lost || b.p[1] < .5 && !b.done && !b.waiting && !b.goal); say(lost ? 'The marble left the track. Press Stop, change something and try again.' : 'The marble ran out of go. Press Stop, change something and try again.'); }
     if (sim && screen === 'free' && !won && !sim.told && sim.settled()) { sim.told = true; say(build.some(q => q.t === 'goal' || q.t === 'finish') ? 'Everything has stopped. Knock on the table, or press Stop to rebuild.' : 'Everything has stopped. Add a Goal cup to raise the flag.', 7); }
@@ -306,20 +331,31 @@ function tick(now) {
   if (confetti) { const M4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), one = new T.Vector3(1, 1, 1); confetti.P.forEach((p, i) => { p.a += dt * p.w; if (p.p.y > .1) p.p.y -= p.s * dt; p.p.x += Math.sin(p.a) * dt; confetti.g.setMatrixAt(i, M4.compose(p.p, q.setFromEuler(p.p.y > .1 ? e.set(p.a, p.a * .7, 0) : e.set(Math.PI / 2, 0, p.a * 0 + i)), one)); }); confetti.g.instanceMatrix.needsUpdate = true; }
   if (glide) { glide.t = Math.min(1, glide.t + dt * 1.6); const k = smooth(glide.t); camera.position.lerpVectors(glide.a, glide.b, k); controls.target.lerpVectors(glide.c, glide.d, k); if (glide.t === 1) glide = null; }
   if (screen === 'home' && !calm.matches) { const a = dt * .045, o = camera.position.clone().sub(controls.target).applyAxisAngle(new T.Vector3(0, 1, 0), Math.sin(now * .0001) * a * 2); camera.position.copy(controls.target).add(o); }
-  const pulse = calm.matches ? 1 : 1 + .12 * Math.sin(now * .005); for (const g of rings.children) g.scale.setScalar(pulse); controls.update(); if (camera.position.y < TABLE.floor + 1) camera.position.y = TABLE.floor + 1; renderer.render(scene, camera); drawPics();
+  const pulse = calm.matches ? 1 : 1 + .12 * Math.sin(now * .005); for (const g of rings.children) g.scale.setScalar(pulse); for (const k of held.keys()) steer(k, dt); controls.mouseButtons.LEFT = running && follow ? T.MOUSE.ROTATE : T.MOUSE.PAN; controls.touches.ONE = running && follow ? T.TOUCH.ROTATE : T.TOUCH.PAN; controls.update(); if (screen !== 'home') { tmp.copy(controls.target); keepIn(controls.target); camera.position.add(controls.target).sub(tmp); } if (camera.position.y < TABLE.floor + 1) camera.position.y = TABLE.floor + 1; renderer.render(scene, camera); drawPics();
   // step the picture quality down on slow machines
   fpsN++; if (now - fpsT > 2500) { const fps = fpsN * 1000 / (now - fpsT); if (fpsT && fps < 32 && quality > 1 && !queue.length) { quality = quality > 1.4 ? 1.25 : 1; size(); } fpsT = now; fpsN = 0; }
 }
 const hot = () => { try { window.claude?.hot?.snapshot(() => ({ screen, stage, build: ['stage', 'free'].includes(screen) ? build : [], wide: save.wide, runs, hints })); } catch { /* not in the viewer */ } };
 
+/* Full screen, music and sound: the same three buttons on the start screen and in the game. */
+function corners() {
+  const canFill = document.fullscreenEnabled || document.webkitFullscreenEnabled, isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const show = () => { for (const b of document.querySelectorAll('[data-do]')) { const k = b.dataset.do; b.setAttribute('aria-pressed', k === 'full' ? isFull() : save[k]); } };
+  const act = { sound() { save.sound = !save.sound; snd.mute(!save.sound); keep(); }, music() { save.music = !save.music; snd.music(save.music); keep(); }, async full() { const r = document.documentElement; try { if (isFull()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document); else await (r.requestFullscreen || r.webkitRequestFullscreen).call(r); } catch { say('This browser would not open full screen here.', 5); } } };
+  for (const box of document.querySelectorAll('.corner')) box.replaceChildren(...Object.entries(CORNER).filter(([k]) => k !== 'full' || canFill).map(([k, [name, d]]) => { const b = el('button', { class: 'icon', title: name, 'aria-label': name, onclick: async () => { await act[k](); show(); } }, svg(d)); b.dataset.do = k; return b; }));
+  for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, show); show();
+}
+
 export async function start() {
   const at = window.claude?.hot?.ready ? new Promise(r => { window.claude.hot.ready(r); setTimeout(() => r({}), 1500); }) : Promise.resolve(window.claude?.hot?.data || {});
-  await RAPIER.init(); loadLocal(); setup(); pointers(); for (const k of Object.keys(ICON)) $(k).replaceChildren(svg(ICON[k])); snd.mute(!save.sound); $('sound').setAttribute('aria-pressed', save.sound);
-  $('toMenu').onclick = () => screen === 'stage' ? showStages() : screen === 'race' ? showRace() : showHome(); $('undo').onclick = () => timeTravel(hist, ahead); $('redo').onclick = () => timeTravel(ahead, hist); $('files').onclick = showFiles; $('size').onclick = resize; $('size').prepend(svg('M8 7 3 12l5 5M16 7l5 5-5 5M3 12h18')); $('hint').onclick = hint; $('frame').onclick = () => { if (running) { follow = false; $('follow').setAttribute('aria-pressed', false); } frame(); };
-  $('follow').onclick = () => { follow = !follow; $('follow').setAttribute('aria-pressed', follow); }; $('sound').onclick = () => { save.sound = !save.sound; snd.mute(!save.sound); $('sound').setAttribute('aria-pressed', save.sound); keep(); };
+  await RAPIER.init(); loadLocal(); setup(); pointers(); for (const k of Object.keys(ICON)) if (k !== 'sound') $(k).replaceChildren(svg(ICON[k])); snd.mute(!save.sound); snd.music(save.music);
+  $('toMenu').onclick = () => screen === 'stage' ? showStages() : screen === 'race' ? showRace() : showHome(); $('undo').onclick = () => timeTravel(hist, ahead); $('redo').onclick = () => timeTravel(ahead, hist); $('files').onclick = showFiles; $('size').onclick = resize; $('size').prepend(svg('M8 7 3 12l5 5M16 7l5 5-5 5M3 12h18')); $('hint').onclick = hint; $('frame').onclick = () => { if (running) setFollow(false); held.clear(); build.length ? frame() : frameTable(); };
+  $('follow').onclick = () => setFollow(!follow || pet !== null);
+  for (const n of ['left', 'right', 'near', 'far']) { const b = $(n); let t0 = 0; const off = () => { const at = t0; setTimeout(() => { if (t0 === at) held.delete(n); }, Math.max(0, 260 - performance.now() + at)); }; b.addEventListener('pointerdown', e => { e.preventDefault(); snd.wake(); b.setPointerCapture(e.pointerId); t0 = performance.now(); held.set(n, 1); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, off); b.onclick = e => { if (!e.detail) steer(n, .3); }; b.oncontextmenu = e => e.preventDefault(); }
+  corners(); addEventListener('pointerdown', () => snd.wake(), true); addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) held.delete(e.key.toLowerCase()); else held.clear(); }); addEventListener('blur', () => held.clear());
   $('play').onclick = () => { if (running) { stopRun(); hush(); close(); } else startRun(); }; $('slow').onclick = () => { slow = !slow; $('slow').setAttribute('aria-pressed', slow); $('slow').classList.toggle('go', slow); }; $('shake').onclick = () => sim?.shake(); $('more').onclick = () => { if (!sim) return; const P = sim.pieces.find(p => p.kit.grid); if (P && sim.balls.length < 40) { const g = P.kit.grid[0], b = sim.spawn(bagAt(sim.balls.length), sim.toW(P, [g[0], g[1] + .02, g[2] * P.m])); b.t0 = sim.time; } };
   addEventListener('keydown', keys); addEventListener('blur', () => { press = null; controls.enabled = true; });
   const d = await at; const back = clean((d?.build || []).map(({ id, locked, ...q }) => q)); if (d?.screen === 'stage' && STAGES[d.stage] && back) { openStage(d.stage); d.build.forEach((q, i) => { if (!q.locked) build.push({ ...back[i], id: uid++, locked: false }); }); runs = d.runs | 0; hints = d.hints | 0; sync(); } else if (d?.screen === 'free' && back) { save.free = back; if (typeof d.wide === 'boolean') save.wide = d.wide; openFree(); } else showHome();
   requestAnimationFrame(tick); joinCloud();
-  if (location.hash === '#test') window.game = { get S() { return { screen, build, sim, open, hand, sel, views, save, racing, camera, controls }; }, openStage, openRace, openFree, showShelf, showRace, showFiles, hint, put, pick, startRun, stopRun, load, sync, frame, resize, inTheWay, TABLE, lay, DEMOS, PARTS, renderer };
+  if (location.hash === '#test') window.game = { get S() { return { screen, build, sim, open, hand, sel, views, save, racing, camera, controls, follow, pet, glide, active }; }, openStage, openRace, openFree, showShelf, showRace, showFiles, hint, put, pick, startRun, stopRun, setFollow, load, sync, frame, resize, inTheWay, TABLE, lay, DEMOS, PARTS, renderer };
 }
